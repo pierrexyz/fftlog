@@ -76,7 +76,7 @@ class FFTLog(object):
         c_m = self.Coef(xin, f)
         return array([real(sum(c_m * xi**self.Pow)) for xi in x])
 
-    def rec(self, xin, f, x=None, mode='interp', extrap='extrap'):
+    def rec(self, xin, f, x=None, mode='interp', extrap='extrap', x_extrap='cubic'):
         """Reconstruction of input function decomposed with the FFTLog through O(NlogN)-iFFT
         """
         c_m = self.Coef(xin, f, mode=mode, extrap=extrap, to_sum=False) 
@@ -84,15 +84,18 @@ class FFTLog(object):
         else: rf = irfft(c_m, axis=-1) 
         rf = rf / self.xpb
         if x is not None: 
-            if extrap == 'extrap': 
+            if x_extrap == 'loglog': 
                 iloglog = interp1d(log(self.x), log(rf), axis=-1, kind='linear', bounds_error=False, fill_value='extrapolate')
                 rf = exp(iloglog(log(x)))
-            elif extrap == 'padding': 
+            elif x_extrap == 'cubic': 
+                ifx = interp1d(self.x, rf, axis=-1, kind='cubic', bounds_error=False, fill_value='extrapolate') 
+                rf = ifx(x)
+            elif x_extrap == 'padding': 
                 ifx = interp1d(self.x, rf, axis=-1, kind='cubic', bounds_error=False, fill_value=0.) 
                 rf = ifx(x)
         return rf
 
-    def sbt(self, xin, f,  y=None, kernel=None, f2c=True, sum_ell=False, return_y=False, einsum_optimize=False, mode='interp', extrap='extrap'):
+    def sbt(self, xin, f,  y=None, kernel=None, f2c=True, sum_ell=False, idx_ell=-1, return_y=False, einsum_optimize=False, mode='interp', extrap='extrap'):
         """Fast spherical Bessel tranform
         """
         c_m = self.Coef(xin, f, mode=mode, extrap=extrap, to_sum=False) 
@@ -102,6 +105,7 @@ class FFTLog(object):
             else: u_m = self.v_m # configuration to fourier space
         else: u_m = kernel
         if sum_ell: cu_m = einsum('...lm,lm->...lm', c_m, u_m, optimize=einsum_optimize)
+        elif idx_ell >= 0: cu_m = einsum('...m,m->...m', c_m, u_m[idx_ell], optimize=einsum_optimize)
         else: cu_m = einsum('...m,lm->...lm', c_m, u_m, optimize=einsum_optimize)
         if self.is_complex: h_m = ifft(cu_m, axis=-1) / self.xpb
         else: h_m = irfft(cu_m, axis=-1) / self.xpb

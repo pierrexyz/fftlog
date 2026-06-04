@@ -9,21 +9,21 @@ class SBT(object):
         if to_fourier: self.set_c2f(**(kwargs or {}))
         else: self.set_f2c(**(kwargs or {}))
 
-    def set_c2f(self, k=None, smin=1e-1, smax=1e5, NFFT=512, bias=-.01, mode='interp', extrap='padding', window=.2):
+    def set_c2f(self, k=None, smin=1e-1, smax=1e5, NFFT=512, bias=-.01, mode='interp', extrap='padding', window=.2, complex=True):
         """configuration space to Fourier space"""
         if k is None: k = arange(1e-3, 1., 0.005)
         self.x = k # output k
-        self.fftsettings = dict(Nmax=NFFT, xmin=smin, xmax=smax, bias=bias, window=window)
+        self.fftsettings = dict(Nmax=NFFT, xmin=smin, xmax=smax, bias=bias, window=window, complex=complex)
         self.fft = FFTLog(**self.fftsettings)
         self.fft.mode, self.fft.extrap = mode, extrap
         self.M = 8.*pi**3 * array([(-1j)**ell * MPC(ell, -.5*self.fft.Pow) for ell in self.ells]) # matrices of the spherical-Bessel transform from Cf to Ps.
         self.xPow = exp(einsum('n,x->nx', -self.fft.Pow - 3., log(self.x))) 
 
-    def set_f2c(self, s=None, kmin=1e-4, kmax=1e3, NFFT=512, bias=.01, mode='interp', extrap='extrap', window=.2):
+    def set_f2c(self, s=None, kmin=1e-4, kmax=1e3, NFFT=512, bias=.01, mode='interp', extrap='extrap', window=.2, complex=True):
         """Fourier space to configuration space"""
         if s is None: s = arange(1., 1e3, 5.) # logspace(-3, 3, 200) #
         self.x = s # output s
-        self.fftsettings = dict(Nmax=NFFT, xmin=kmin, xmax=kmax, bias=bias, window=window) 
+        self.fftsettings = dict(Nmax=NFFT, xmin=kmin, xmax=kmax, bias=bias, window=window, complex=complex) 
         self.fft = FFTLog(**self.fftsettings)
         self.fft.mode, self.fft.extrap = mode, extrap
         self.M = array([1j**ell * MPC(ell, -.5*self.fft.Pow) for ell in self.ells])
