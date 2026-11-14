@@ -9,10 +9,10 @@ description = "JAX-accelerated FFTLog implementation for Large Scale Structure c
 readme = "README.md"
 license = "MIT"
 authors = [
-    {name = "Pierre Zhang", email = "pierre.zhang@example.com"}
+    {name = "Pierre Zhang", email = "pierrexyz@protonmail.com"}
 ]
 maintainers = [
-    {name = "Pierre Zhang", email = "pierre.zhang@example.com"}
+    {name = "Pierre Zhang", email = "pierrexyz@protonmail.com"}
 ]
 keywords = ["fft", "logarithmic", "transform", "scientific", "numerical", "jax", "gpu", "acceleration"]
 classifiers = [
